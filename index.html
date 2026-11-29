@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Low-Cost Football League | Broadcast Studio & Records Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-elevated: #162036;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.1) 0%, transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, .sport-font {
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Live Broadcast Ticker */
+    .ticker-bar {
+      background: linear-gradient(90deg, #064e3b, #065f46, #064e3b);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.3);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ecfdf5;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 6px 0;
+    }
+
+    .ticker-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ticker-tag {
+      background: var(--gold);
+      color: #1c1917;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .ticker-scroll {
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 24s linear infinite;
+    }
+
+    .ticker-bar:hover .ticker-text {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--emerald), #047857);
+      display: grid;
+      place-items: center;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #fff;
+      box-shadow: 0 0 18px var(--emerald-glow);
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--emerald-bright);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .season-pill {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .matchweek-pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* Recent Match Results Strip */
+    .results-strip {
+      padding: 18px 0 6px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .score-card {
+      background: linear-gradient(145deg, #0f172a, #131c31);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+      margin-bottom: 6px;
+    }
+
+    .score-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .score-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2px 10px;
+      border-radius: 7px;
+      color: var(--gold-light);
+    }
+
+    .score-highlights {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Hero: Player of the Week Spotlight */
+    .potw-section {
+      padding: 20px 0 18px;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .potw-card {
+      position: relative;
+      background: linear-gradient(135deg, #231c14 0%, #0f172a 55%, #090d16 100%);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 22px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 22px 45px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(245, 158, 11, 0.14);
+      overflow: hidden;
+    }
+
+    .potw-card::before {
+      content: "POTW";
+      position: absolute;
+      right: -12px;
+      bottom: -24px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 8rem;
+      font-weight: 700;
+      color: rgba(245, 158, 11, 0.05);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* FUT-Style Jersey Shield */
+    .fut-shield {
+      width: 116px;
+      height: 134px;
+      border-radius: 18px 18px 54px 54px;
+      background: linear-gradient(160deg, #fde68a 0%, #d97706 55%, #78350f 100%);
+      padding: 3px;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .fut-shield-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 15px 15px 51px 51px;
+      background: radial-gradient(circle at 30% 20%, #292524, #0c0a09);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fut-shield-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .jersey-graphic {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jersey-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+
+    .jersey-initials {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .potw-info h2 {
+      font-size: 2.1rem;
+      line-height: 1.05;
+      color: #fff;
+    }
+
+    .potw-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-pos {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .potw-verdict {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      font-style: italic;
+      max-width: 540px;
+    }
+
+    .potw-stats-box {
+      display: flex;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 20px;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .potw-stat-item span {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .potw-stat-item small {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .rating-highlight {
+      color: var(--gold);
+    }
+
+    /* THE RECORDS ROOM */
+    .records-section {
+      padding: 20px 0 12px;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .record-plaque {
+      background: linear-gradient(160deg, #111827, #0b1120);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-radius: 14px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .record-plaque::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--gold), var(--emerald));
+    }
+
+    .record-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .record-holder {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .record-value {
+      font-size: 0.82rem;
+      color: var(--emerald-bright);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Leaderboard Controls & Table */
+    .board-section {
+      padding: 24px 0 32px;
+    }
+
+    .board-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .board-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .board-header h3 {
+      font-size: 1.6rem;
+    }
+
+    .scope-toggle {
+      display: inline-flex;
+      background: #050811;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .scope-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scope-btn.active {
+      background: var(--gold);
+      color: #1c1917;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--emerald);
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      min-width: 190px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 13px 14px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: var(--bg-card-elevated);
+    }
+
+    .rank-cell {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      width: 50px;
+    }
+
+    .rank-1 { color: #fbbf24; }
+    .rank-2 { color: #e2e8f0; }
+    .rank-3 { color: #d97706; }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-jersey {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .mini-jersey img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-jersey .num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      line-height: 1;
+    }
+
+    .mini-jersey .ini {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .player-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .stat-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ga-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Head-to-Head Player Comparison */
+    .h2h-section {
+      padding: 10px 0 34px;
+    }
+
+    .h2h-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .h2h-selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 14px 0 20px;
+    }
+
+    .h2h-vs {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 1.2rem;
+      text-align: center;
+    }
+
+    .h2h-select {
+      width: 100%;
+      background: #070b14;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .h2h-row {
+      margin-bottom: 14px;
+    }
+
+    .h2h-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .h2h-bar-bg {
+      height: 10px;
+      background: #070b14;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .h2h-bar-left {
+      background: var(--emerald);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .h2h-bar-right {
+      background: var(--gold);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* Hall of Fame Strip */
+    .hof-section {
+      padding-bottom: 48px;
+    }
+
+    .hof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .hof-wk {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .hof-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      margin: 2px 0;
+    }
+
+    .hof-stats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 24px 0 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .admin-trigger {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .admin-trigger:hover {
+      border-color: var(--emerald);
+      color: var(--text-main);
+    }
+
+    /* Modals (Admin & Player Profile Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .profile-modal-box {
+      max-width: 420px;
+      background: linear-gradient(165deg, #1e293b 0%, #090d16 100%);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      text-align: center;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .p-stat-tile {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .p-stat-tile strong {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.45rem;
+      color: var(--emerald-bright);
+    }
+
+    .p-stat-tile span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Admin Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: #070b14;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--emerald);
+      color: #052e16;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #1c1917;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .admin-block {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .admin-block h4 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--emerald-bright);
+    }
+
+    .admin-player-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .admin-player-row:last-child {
+      border-bottom: none;
+    }
+
+    .status-msg {
+      font-size: 0.84rem;
+      margin-top: 8px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .potw-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+      .potw-meta {
+        justify-content: center;
+      }
+      .potw-stats-box {
+        width: 100%;
+        justify-content: space-around;
+      }
+      .h2h-selectors {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LIVE BROADCAST TICKER -->
+  <div class="ticker-bar">
+    <div class="container ticker-inner">
+      <span class="ticker-tag">LCFL LIVE</span>
+      <div class="ticker-scroll">
+        <span class="ticker-text" id="tickerText">Loading Low-Cost Football League broadcast feed...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP BROADCAST BAR -->
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="crest">LCFL</div>
+        <div>
+          <div class="brand-title sport-font">Low-Cost Football League</div>
+          <div class="brand-sub">Broadcast Studio & Records Room</div>
+        </div>
+      </div>
+      <div class="nav-badges">
+        <div class="season-pill" id="seasonBadge">SEASON 1</div>
+        <div class="matchweek-pill">
+          <span class="live-dot"></span>
+          <span id="mwBadge">MATCHWEEK 1</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- RECENT MATCHDAY SCOREBOARD STRIP -->
+    <section class="results-strip">
+      <div class="results-grid" id="resultsGrid"></div>
+    </section>
+
+    <!-- PLAYER OF THE WEEK SPOTLIGHT -->
+    <section class="potw-section">
+      <div class="section-kicker">★ Player of the Week Spotlight</div>
+      <div class="potw-card" id="potwCard">
+        <div class="fut-shield">
+          <div class="fut-shield-inner" id="potwAvatar">
+            <div class="jersey-graphic">
+              <span class="jersey-num">10</span>
+              <span class="jersey-initials">LCFL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="potw-info">
+          <h2 id="potwName">Loading MVP...</h2>
+          <div class="potw-meta">
+            <span class="badge badge-gold" id="potwWeekTag">Matchweek 1 MVP</span>
+            <span class="badge badge-pos" id="potwPos">FWD</span>
+            <span class="badge badge-pos" id="potwTotalWins">1x POTW</span>
+          </div>
+          <p class="potw-verdict" id="potwSummary">Fetching latest matchday report...</p>
+        </div>
+
+        <div class="potw-stats-box">
+          <div class="potw-stat-item">
+            <span class="rating-highlight" id="potwRating">9.4</span>
+            <small>Rating</small>
+          </div>
+          <div class="potw-stat-item">
+            <span id="potwGoals">0</span>
+            <small>Wk Goals</small>
+          </div>
+          <div class="potw-stat-item">
+            <span id="potwAssists">0</span>
+            <small>Wk Assists</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE RECORDS ROOM (ALL-TIME LEAGUE HISTORY) -->
+    <section class="records-section">
+      <div class="section-kicker" style="color: var(--emerald-bright);">🏆 The Records Room • All-Time Milestones</div>
+      <div class="records-grid" id="recordsGrid"></div>
+    </section>
+
+    <!-- GOALS & ASSISTS LEADERBOARD -->
+    <section class="board-section">
+      <div class="board-header">
+        <div class="board-title-group">
+          <h3>Leaderboard</h3>
+          <div class="scope-toggle">
+            <button class="scope-btn active" data-scope="season">Current Season</button>
+            <button class="scope-btn" data-scope="alltime">All-Time Career</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="tabs">
+            <button class="tab-btn active" data-sort="ga">G + A</button>
+            <button class="tab-btn" data-sort="goals">Goals</button>
+            <button class="tab-btn" data-sort="assists">Assists</button>
+            <button class="tab-btn" data-sort="ratio">G+A / Match</button>
+          </div>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search player..." />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player (Tap for Card)</th>
+              <th>Pos</th>
+              <th>MP</th>
+              <th>Goals</th>
+              <th>Assists</th>
+              <th>G + A</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Loading league standings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HEAD-TO-HEAD COMPARISON -->
+    <section class="h2h-section">
+      <div class="h2h-card">
+        <div class="section-kicker" style="margin-bottom:4px;">⚔️ Head-to-Head Career Comparison</div>
+        <p style="font-size:0.82rem; color:var(--text-muted);">Compare any two players across All-Time Goals, Assists, Total G+A, and POTW Trophies.</p>
+        <div class="h2h-selectors">
+          <select id="h2hPlayerA" class="h2h-select"></select>
+          <div class="h2h-vs">VS</div>
+          <select id="h2hPlayerB" class="h2h-select"></select>
+        </div>
+        <div id="h2hBars"></div>
+      </div>
+    </section>
+
+    <!-- PREVIOUS POTW HALL OF FAME -->
+    <section class="hof-section">
+      <h3 style="font-size: 1.35rem;">Previous Players of the Week</h3>
+      <div class="hof-grid" id="hofGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div><strong>Low-Cost Football League</strong> • Grassroots Passion, Big-Stage Stats</div>
+      <button class="admin-trigger" id="openAdminBtn">Official Matchday Login</button>
+    </div>
+  </footer>
+
+  <!-- PLAYER PROFILE MODAL (CLICK ANY PLAYER ROW) -->
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-box profile-modal-box">
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="close-btn" id="closePlayerBtn">&times;</button>
+      </div>
+      <div id="playerCardContent"></div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL ADMIN MODAL -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="font-size: 1.35rem;">League Official Studio</h3>
+        <button class="close-btn" id="closeAdminBtn">&times;</button>
+      </div>
+
+      <!-- VIEW 1: LOGIN FORM -->
+      <div id="loginView">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">
+          Sign in with your league official handle and password to update live match stats.
+        </p>
+        <form id="loginForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Official Handle (or Email)</label>
+              <input type="text" id="adminHandle" placeholder="e.g. admin" required />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="adminPassword" placeholder="••••••••" required />
+            </div>
+          </div>
+          <button type="submit" class="btn">Sign In to Matchday Desk</button>
+          <div class="status-msg" id="loginStatus"></div>
+        </form>
+      </div>
+
+      <!-- VIEW 2: AUTHENTICATED MATCHDAY DASHBOARD -->
+      <div id="dashboardView" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span style="font-size:0.84rem; color:#6ee7b7;">● Logged in as Official</span>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">Log Out</button>
+        </div>
+
+        <div class="status-msg" id="adminActionStatus" style="margin-bottom:12px;"></div>
+
+        <!-- Block 1: Crown Player of the Week & Matchweek -->
+        <div class="admin-block">
+          <h4 style="color: var(--gold);">1. Set Matchweek & Crown Player of the Week</h4>
+          <form id="potwForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Season Number</label>
+                <input type="number" id="editSeasonNum" min="1" required />
+              </div>
+              <div class="field">
+                <label>Current Matchweek</label>
+                <input type="number" id="editMatchweek" min="1" required />
+              </div>
+              <div class="field">
+                <label>Select Player of the Week</label>
+                <select id="editPotwPlayer" required></select>
+              </div>
+              <div class="field">
+                <label>Match Rating (e.g. 9.3)</label>
+                <input type="text" id="editPotwRating" value="9.2" required />
+              </div>
+              <div class="field">
+                <label>Goals This Week</label>
+                <input type="number" id="editPotwGoals" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label>Assists This Week</label>
+                <input type="number" id="editPotwAssists" min="0" value="0" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom: 12px;">
+              <label>Pundit's Verdict (Short Match Summary)</label>
+              <input type="text" id="editPotwSummary" required />
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; margin-bottom:12px; cursor:pointer;">
+              <input type="checkbox" id="archivePreviousPotw" checked />
+              Save previous POTW into Hall of Fame & award +1 POTW trophy
+            </label>
+            <button type="submit" class="btn btn-gold">Publish Player of the Week</button>
+          </form>
+        </div>
+
+        <!-- Block 2: Post Matchday Score Result -->
+        <div class="admin-block">
+          <h4>2. Post Matchday Score Result</h4>
+          <form id="resultForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Home Team</label>
+                <input type="text" id="resHomeTeam" placeholder="e.g. Team Neon" required />
+              </div>
+              <div class="field">
+                <label>Home Score</label>
+                <input type="number" id="resHomeScore" min="0" value="0" required />
+              </div>
+              <div class="field">
+                <label>Away Team</label>
+                <input type="text" id="resAwayTeam" placeholder="e.g. Team Black" required />
+              </div>
+              <div class="field">
+                <label>Away Score</label>
+                <input type="number" id="resAwayScore" min="0" value="0" required />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Goalscorers / Highlights Note</label>
+              <input type="text" id="resHighlights" placeholder="e.g. Musa 2G 1A, Chinedu 1G" />
+            </div>
+            <button type="submit" class="btn">+ Publish Match Score</button>
+          </form>
+        </div>
+
+        <!-- Block 3: Broadcast Ticker & Manual Records -->
+        <div class="admin-block">
+          <h4>3. Broadcast Ticker & Milestone Records</h4>
+          <form id="recordsForm">
+            <div class="field" style="margin-bottom:10px;">
+              <label>Live News Ticker Text</label>
+              <input type="text" id="editTickerText" required />
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Single-Match Goal Record</label>
+                <input type="text" id="editSingleGoalRec" required />
+              </div>
+              <div class="field">
+                <label>Biggest Win Record</label>
+                <input type="text" id="editBiggestWinRec" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-outline">Save Ticker & Records</button>
+          </form>
+        </div>
+
+        <!-- Block 4: Register New Player -->
+        <div class="admin-block">
+          <h4>4. Register New Player</h4>
+          <form id="addPlayerForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Full Name *</label>
+                <input type="text" id="newPlayerName" placeholder="e.g. Ibrahim Musa" required />
+              </div>
+              <div class="field">
+                <label>Nickname (Optional)</label>
+                <input type="text" id="newPlayerNick" placeholder="e.g. Messi" />
+              </div>
+              <div class="field">
+                <label>Position</label>
+                <select id="newPlayerPos">
+                  <option value="FWD">FWD</option>
+                  <option value="MID">MID</option>
+                  <option value="DEF">DEF</option>
+                  <option value="GK">GK</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Jersey Number</label>
+                <input type="number" id="newPlayerNum" value="10" min="1" max="99" />
+              </div>
+              <div class="field">
+                <label>Photo URL (Optional)</label>
+                <input type="url" id="newPlayerPhoto" placeholder="https://..." />
+              </div>
+            </div>
+            <button type="submit" class="btn">+ Add Player to League</button>
+          </form>
+        </div>
+
+        <!-- Block 5: Quick Matchday Stat Updater -->
+        <div class="admin-block">
+          <h4>5. Quick Matchday Stat Updater (Updates Season + All-Time)</h4>
+          <div id="adminPlayerList"></div>
+        </div>
+
+        <!-- Block 6: Start New Season -->
+        <div class="admin-block" style="border-color: rgba(239, 68, 68, 0.35);">
+          <h4 style="color:#fca5a5;">6. Season Management</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+            Starting a new season resets every player's Current Season Goals, Assists, and Matches Played to 0, while keeping their All-Time Career stats intact in the Records Room.
+          </p>
+          <button type="button" class="btn btn-danger btn-sm" id="startNewSeasonBtn">Start Next Season</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // SUPABASE CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = 'https://uljevwffxhfcdsgolifp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_HLp9cPo_TZTuyz_KEDYASQ_yacrbPvk';
+    const DEFAULT_HANDLE_DOMAIN = '@lcfl.local';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let players = [];
+    let settings = null;
+    let historyList = [];
+    let resultsList = [];
+    let currentSort = 'ga';
+    let currentScope = 'season'; // 'season' | 'alltime'
+
+    function getInitials(name) {
+      if (!name) return 'LC';
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function renderAvatarHTML(player, isLarge = false) {
+      if (player.photo_url && player.photo_url.trim() !== '') {
+        return `<img src="${player.photo_url}" alt="${player.name}" onerror="this.style.display='none'">`;
+      }
+      const initials = getInitials(player.name);
+      const num = player.jersey_number || 10;
+      if (isLarge) {
+        return `
+          <div class="jersey-graphic">
+            <span class="jersey-num">${num}</span>
+            <span class="jersey-initials">${initials}</span>
+          </div>`;
+      }
+      return `
+        <span class="num">${num}</span>
+        <span class="ini">${initials}</span>`;
+    }
+
+    async function loadLeagueData() {
+      const [settingsRes, playersRes, historyRes, resultsRes] = await Promise.all([
+        db.from('league_settings').select('*').eq('id', 1).single(),
+        db.from('players').select('*').order('goals', { ascending: false }),
+        db.from('potw_history').select('*').order('matchweek', { ascending: false }).limit(8),
+        db.from('match_results').select('*').order('created_at', { ascending: false }).limit(4)
+      ]);
+
+      if (settingsRes.data) settings = settingsRes.data;
+      if (playersRes.data) players = playersRes.data;
+      if (historyRes.data) historyList = historyRes.data;
+      if (resultsRes.data) resultsList = resultsRes.data;
+
+      renderHeaderAndResults();
+      renderPOTW();
+      renderRecordsRoom();
+      renderLeaderboard();
+      renderH2HSelectors();
+      renderHistory();
+      renderAdminControls();
+    }
+
+    function renderHeaderAndResults() {
+      if (settings) {
+        document.getElementById('seasonBadge').textContent = `SEASON ${settings.season_number || 1}`;
+        document.getElementById('mwBadge').textContent = `MATCHWEEK ${settings.matchweek}`;
+        document.getElementById('tickerText').textContent = settings.ticker_text || 'Welcome to Low-Cost Football League!';
+      }
+
+      const grid = document.getElementById('resultsGrid');
+      if (!resultsList.length) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = resultsList.map(r => `
+        <div class="score-card">
+          <div class="score-top">
+            <span>Matchweek ${r.matchweek} • Full Time</span>
+            <span>LCFL</span>
+          </div>
+          <div class="score-line">
+            <span>${r.home_team}</span>
+            <span class="score-box">${r.home_score} - ${r.away_score}</span>
+            <span>${r.away_team}</span>
+          </div>
+          ${r.highlights ? `<div class="score-highlights">⚽ ${r.highlights}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderPOTW() {
+      if (!settings) return;
+      document.getElementById('potwWeekTag').textContent = `Matchweek ${settings.matchweek} MVP`;
+      document.getElementById('potwRating').textContent = settings.potw_rating || '9.0';
+      document.getElementById('potwGoals').textContent = settings.potw_goals ?? 0;
+      document.getElementById('potwAssists').textContent = settings.potw_assists ?? 0;
+      document.getElementById('potwSummary').textContent = `"${settings.potw_summary || ''}"`;
+
+      const mvp = players.find(p => p.id === settings.potw_player_id) || players[0];
+      if (mvp) {
+        const displayName = mvp.nickname ? `${mvp.name} "${mvp.nickname}"` : mvp.name;
+        document.getElementById('potwName').textContent = displayName;
+        document.getElementById('potwPos').textContent = mvp.position;
+        document.getElementById('potwTotalWins').textContent = `${mvp.potw_wins || 1}x POTW`;
+        document.getElementById('potwAvatar').innerHTML = renderAvatarHTML(mvp, true);
+      }
+    }
+
+    function renderRecordsRoom() {
+      const grid = document.getElementById('recordsGrid');
+      if (!players.length) return;
+
+      const topScorer = [...players].sort((a, b) => (b.all_time_goals || 0) - (a.all_time_goals || 0))[0];
+      const topAssister = [...players].sort((a, b) => (b.all_time_assists || 0) - (a.all_time_assists || 0))[0];
+      const topGA = [...players].sort((a, b) => ((b.all_time_goals || 0) + (b.all_time_assists || 0)) - ((a.all_time_goals || 0) + (a.all_time_assists || 0)))[0];
+      const mostPotw = [...players].sort((a, b) => (b.potw_wins || 0) - (a.potw_wins || 0))[0];
+
+      const plaques = [
+        {
+          label: 'All-Time Golden Boot',
+          holder: topScorer ? topScorer.name : '—',
+          value: `${topScorer?.all_time_goals || 0} Career Goals`
+        },
+        {
+          label: 'All-Time Playmaker King',
+          holder: topAssister ? topAssister.name : '—',
+          value: `${topAssister?.all_time_assists || 0} Career Assists`
+        },
+        {
+          label: 'All-Time G+A GOAT',
+          holder: topGA ? topGA.name : '—',
+          value: `${(topGA?.all_time_goals || 0) + (topGA?.all_time_assists || 0)} Goal Contributions`
+        },
+        {
+          label: 'Most Decorated (POTW)',
+          holder: mostPotw ? mostPotw.name : '—',
+          value: `${mostPotw?.potw_wins || 0}x Player of the Week`
+        },
+        {
+          label: 'Single-Match Goal Record',
+          holder: settings?.record_single_match_goals || '4 Goals (MW1)',
+          value: 'Official League Benchmark'
+        },
+        {
+          label: 'Biggest Margin of Victory',
+          holder: settings?.record_biggest_win || '6 - 2',
+          value: 'All-Time Matchday Record'
+        }
+      ];
+
+      grid.innerHTML = plaques.map(p => `
+        <div class="record-plaque">
+          <div class="record-label">${p.label}</div>
+          <div class="record-holder">${p.holder}</div>
+          <div class="record-value">${p.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboardBody');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      let filtered = players.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        (p.nickname && p.nickname.toLowerCase().includes(query))
+      );
+
+      const getG = p => currentScope === 'alltime' ? (p.all_time_goals || 0) : (p.goals || 0);
+      const getA = p => currentScope === 'alltime' ? (p.all_time_assists || 0) : (p.assists || 0);
+      const getMP = p => Math.max(1, p.matches_played || 1);
+
+      filtered.sort((a, b) => {
+        const gaA = getG(a) + getA(a);
+        const gaB = getG(b) + getA(b);
+        if (currentSort === 'goals') return getG(b) - getG(a) || gaB - gaA;
+        if (currentSort === 'assists') return getA(b) - getA(a) || gaB - gaA;
+        if (currentSort === 'ratio') return (gaB / getMP(b)) - (gaA / getMP(a));
+        return gaB - gaA || getG(b) - getG(a);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No players found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, index) => {
+        const rank = index + 1;
+        const rankClass = rank <= 3 ? `rank-${rank}` : '';
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+        const g = getG(p);
+        const a = getA(p);
+        const ga = g + a;
+        const fireBadge = p.is_on_fire ? `<span title="On Fire Form!">🔥</span>` : '';
+        const trophies = p.potw_wins > 0 ? `<span title="POTW Awards" style="color:var(--gold); font-size:0.8rem;">★${p.potw_wins}</span>` : '';
+
+        return `
+          <tr onclick="openPlayerProfile('${p.id}')">
+            <td class="rank-cell ${rankClass}">${medal}</td>
+            <td>
+              <div class="player-cell">
+                <div class="mini-jersey">${renderAvatarHTML(p, false)}</div>
+                <div>
+                  <div class="player-name">${p.name} ${fireBadge} ${trophies}</div>
+                  ${p.nickname ? `<div class="player-sub">"${p.nickname}"</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-pos">${p.position}</span></td>
+            <td style="color:var(--text-muted); font-weight:600;">${p.matches_played || 1}</td>
+            <td class="stat-num">${g}</td>
+            <td class="stat-num">${a}</td>
+            <td><span class="ga-pill">${ga}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Interactive Player Profile Card Modal
+    window.openPlayerProfile = (playerId) => {
+      const p = players.find(item => item.id === playerId);
+      if (!p) return;
+
+      const seasonGA = (p.goals || 0) + (p.assists || 0);
+      const careerGA = (p.all_time_goals || 0) + (p.all_time_assists || 0);
+      const ratio = (seasonGA / Math.max(1, p.matches_played || 1)).toFixed(2);
+
+      document.getElementById('playerCardContent').innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center;">
+          <div class="fut-shield" style="margin-bottom:14px;">
+            <div class="fut-shield-inner">${renderAvatarHTML(p, true)}</div>
+          </div>
+          <h2 style="font-size:1.85rem; line-height:1.1;">${p.name} ${p.is_on_fire ? '🔥' : ''}</h2>
+          <div style="color:var(--gold); font-size:0.86rem; font-weight:700; margin-top:4px;">
+            ${p.nickname ? `"${p.nickname}" • ` : ''}${p.position} • #${p.jersey_number || 10}
+          </div>
+        </div>
+
+        <div style="margin-top:18px; text-align:left; font-size:0.75rem; font-weight:700; color:var(--emerald-bright); text-transform:uppercase;">
+          Current Season Stats
+        </div>
+        <div class="profile-stats-grid" style="margin-top:6px;">
+          <div class="p-stat-tile"><strong>${p.goals || 0}</strong><span>Goals</span></div>
+          <div class="p-stat-tile"><strong>${p.assists || 0}</strong><span>Assists</span></div>
+          <div class="p-stat-tile"><strong>${ratio}</strong><span>G+A / Match</span></div>
+        </div>
+
+        <div style="margin-top:16px; text-align:left; font-size:0.75rem; font-weight:700; color:var(--gold); text-transform:uppercase;">
+          All-Time Career Milestones
+        </div>
+        <div class="profile-stats-grid" style="margin-top:6px;">
+          <div class="p-stat-tile"><strong style="color:var(--gold-light);">${p.all_time_goals || 0}</strong><span>Career Goals</span></div>
+          <div class="p-stat-tile"><strong style="color:var(--gold-light);">${p.all_time_assists || 0}</strong><span>Career Assists</span></div>
+          <div class="p-stat-tile"><strong style="color:var(--gold-light);">${p.potw_wins || 0}</strong><span>POTW Trophies</span></div>
+        </div>
+      `;
+
+      document.getElementById('playerModal').classList.add('open');
+    };
+
+    document.getElementById('closePlayerBtn').onclick = () => {
+      document.getElementById('playerModal').classList.remove('open');
+    };
+
+    // Head-to-Head Comparison
+    function renderH2HSelectors() {
+      if (players.length < 2) return;
+      const selA = document.getElementById('h2hPlayerA');
+      const selB = document.getElementById('h2hPlayerB');
+      const prevA = selA.value || players[0].id;
+      const prevB = selB.value || players[1].id;
+
+      const optionsHTML = players.map(p => `<option value="${p.id}">${p.name} (${p.position})</option>`).join('');
+      selA.innerHTML = optionsHTML;
+      selB.innerHTML = optionsHTML;
+      selA.value = prevA;
+      selB.value = prevB;
+
+      selA.onchange = renderH2HBars;
+      selB.onchange = renderH2HBars;
+      renderH2HBars();
+    }
+
+    function renderH2HBars() {
+      const pA = players.find(p => p.id === document.getElementById('h2hPlayerA').value);
+      const pB = players.find(p => p.id === document.getElementById('h2hPlayerB').value);
+      if (!pA || !pB) return;
+
+      const metrics = [
+        { label: 'Career Goals', a: pA.all_time_goals || 0, b: pB.all_time_goals || 0 },
+        { label: 'Career Assists', a: pA.all_time_assists || 0, b: pB.all_time_assists || 0 },
+        { label: 'Total Career G+A', a: (pA.all_time_goals || 0) + (pA.all_time_assists || 0), b: (pB.all_time_goals || 0) + (pB.all_time_assists || 0) },
+        { label: 'POTW Trophies', a: pA.potw_wins || 0, b: pB.potw_wins || 0 }
+      ];
+
+      document.getElementById('h2hBars').innerHTML = metrics.map(m => {
+        const total = m.a + m.b;
+        const pctA = total === 0 ? 50 : Math.round((m.a / total) * 100);
+        const pctB = 100 - pctA;
+        return `
+          <div class="h2h-row">
+            <div class="h2h-labels">
+              <span style="color:var(--emerald-bright);">${m.a}</span>
+              <span style="color:var(--text-muted); font-size:0.76rem; text-transform:uppercase;">${m.label}</span>
+              <span style="color:var(--gold-light);">${m.b}</span>
+            </div>
+            <div class="h2h-bar-bg">
+              <div class="h2h-bar-left" style="width:${pctA}%;"></div>
+              <div class="h2h-bar-right" style="width:${pctB}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const grid = document.getElementById('hofGrid');
+      if (!historyList.length) {
+        grid.innerHTML = `<div class="hof-card"><div class="hof-stats">Past weekly winners will appear here after Matchweek 1!</div></div>`;
+        return;
+      }
+      grid.innerHTML = historyList.map(item => `
+        <div class="hof-card">
+          <div class="hof-wk">Matchweek ${item.matchweek} • Rating ${item.rating}</div>
+          <div class="hof-name">${item.player_name}</div>
+          <div class="hof-stats">${item.position || ''} • ${item.stats_line || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // ADMIN AUTH & STUDIO ACTIONS
+    // ==========================================
+    const adminModal = document.getElementById('adminModal');
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+
+    document.getElementById('openAdminBtn').onclick = () => adminModal.classList.add('open');
+    document.getElementById('closeAdminBtn').onclick = () => adminModal.classList.remove('open');
+
+    async function checkAuthSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        loginView.style.display = 'none';
+        dashboardView.style.display = 'block';
+      } else {
+        loginView.style.display = 'block';
+        dashboardView.style.display = 'none';
+      }
+    }
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('loginStatus');
+      status.textContent = 'Signing in...';
+
+      let handle = document.getElementById('adminHandle').value.trim();
+      if (!handle.includes('@')) handle = handle + DEFAULT_HANDLE_DOMAIN;
+      const password = document.getElementById('adminPassword').value;
+
+      const { error } = await db.auth.signInWithPassword({ email: handle, password });
+      if (error) {
+        status.style.color = '#fca5a5';
+        status.textContent = 'Invalid official handle or password.';
+      } else {
+        status.textContent = '';
+        await checkAuthSession();
+        renderAdminControls();
+      }
+    };
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await db.auth.signOut();
+      checkAuthSession();
+    };
+
+    function showAdminFeedback(msg) {
+      const el = document.getElementById('adminActionStatus');
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ''; }, 4000);
+    }
+
+    function renderAdminControls() {
+      if (!settings) return;
+      document.getElementById('editSeasonNum').value = settings.season_number || 1;
+      document.getElementById('editMatchweek').value = settings.matchweek;
+      document.getElementById('editPotwRating').value = settings.potw_rating;
+      document.getElementById('editPotwGoals').value = settings.potw_goals;
+      document.getElementById('editPotwAssists').value = settings.potw_assists;
+      document.getElementById('editPotwSummary').value = settings.potw_summary;
+
+      document.getElementById('editTickerText').value = settings.ticker_text || '';
+      document.getElementById('editSingleGoalRec').value = settings.record_single_match_goals || '';
+      document.getElementById('editBiggestWinRec').value = settings.record_biggest_win || '';
+
+      const select = document.getElementById('editPotwPlayer');
+      select.innerHTML = players.map(p =>
+        `<option value="${p.id}" ${p.id === settings.potw_player_id ? 'selected' : ''}>${p.name} (${p.goals}G, ${p.assists}A)</option>`
+      ).join('');
+
+      const list = document.getElementById('adminPlayerList');
+      list.innerHTML = players.map(p => `
+        <div class="admin-player-row">
+          <div>
+            <strong>${p.name}</strong> ${p.is_on_fire ? '🔥' : ''}
+            <div style="color:var(--text-muted); font-size:0.78rem;">
+              Season: ${p.goals}G, ${p.assists}A (${p.matches_played || 1} MP) • Career: ${p.all_time_goals || 0}G, ${p.all_time_assists || 0}A
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="adjustStat('${p.id}', 'goals', 1)">+1 G</button>
+            <button class="btn btn-sm" onclick="adjustStat('${p.id}', 'assists', 1)">+1 A</button>
+            <button class="btn btn-outline btn-sm" onclick="adjustMatch('${p.id}', 1)">+1 MP</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleFire('${p.id}', ${!p.is_on_fire})">${p.is_on_fire ? 'Cool 🔥' : 'Set 🔥'}</button>
+            <button class="btn btn-outline btn-sm" onclick="adjustStat('${p.id}', 'goals', -1)">-1 G</button>
+            <button class="btn btn-outline btn-sm" onclick="adjustStat('${p.id}', 'assists', -1)">-1 A</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePlayer('${p.id}', '${p.name.replace(/'/g, "\\'")}')">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 1. Publish POTW
+    document.getElementById('potwForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const season_number = parseInt(document.getElementById('editSeasonNum').value, 10) || 1;
+      const newMw = parseInt(document.getElementById('editMatchweek').value, 10);
+      const newPotwId = document.getElementById('editPotwPlayer').value;
+      const newRating = document.getElementById('editPotwRating').value;
+      const wkGoals = parseInt(document.getElementById('editPotwGoals').value, 10) || 0;
+      const wkAssists = parseInt(document.getElementById('editPotwAssists').value, 10) || 0;
+      const summary = document.getElementById('editPotwSummary').value;
+      const shouldArchive = document.getElementById('archivePreviousPotw').checked;
+
+      if (shouldArchive && settings.potw_player_id) {
+        const oldMvp = players.find(p => p.id === settings.potw_player_id);
+        if (oldMvp) {
+          await db.from('potw_history').insert({
+            matchweek: settings.matchweek,
+            player_name: oldMvp.name,
+            position: oldMvp.position,
+            rating: settings.potw_rating,
+            stats_line: `${settings.potw_goals}G, ${settings.potw_assists}A`
+          });
+        }
+        const newMvp = players.find(p => p.id === newPotwId);
+        if (newMvp) {
+          await db.from('players').update({ potw_wins: (newMvp.potw_wins || 0) + 1 }).eq('id', newPotwId);
+        }
+      }
+
+      await db.from('league_settings').update({
+        season_number,
+        matchweek: newMw,
+        potw_player_id: newPotwId,
+        potw_rating: newRating,
+        potw_goals: wkGoals,
+        potw_assists: wkAssists,
+        potw_summary: summary
+      }).eq('id', 1);
+
+      showAdminFeedback('✓ Player of the Week published live!');
+      await loadLeagueData();
+    };
+
+    // 2. Post Matchday Score Result
+    document.getElementById('resultForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await db.from('match_results').insert({
+        matchweek: settings?.matchweek || 1,
+        home_team: document.getElementById('resHomeTeam').value.trim(),
+        away_team: document.getElementById('resAwayTeam').value.trim(),
+        home_score: parseInt(document.getElementById('resHomeScore').value, 10) || 0,
+        away_score: parseInt(document.getElementById('resAwayScore').value, 10) || 0,
+        highlights: document.getElementById('resHighlights').value.trim()
+      });
+      e.target.reset();
+      showAdminFeedback('✓ Match score published to scoreboard!');
+      await loadLeagueData();
+    };
+
+    // 3. Update Ticker & Records
+    document.getElementById('recordsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await db.from('league_settings').update({
+        ticker_text: document.getElementById('editTickerText').value.trim(),
+        record_single_match_goals: document.getElementById('editSingleGoalRec').value.trim(),
+        record_biggest_win: document.getElementById('editBiggestWinRec').value.trim()
+      }).eq('id', 1);
+      showAdminFeedback('✓ Broadcast ticker & records updated!');
+      await loadLeagueData();
+    };
+
+    // 4. Add New Player
+    document.getElementById('addPlayerForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newPlayerName').value.trim();
+      const nickname = document.getElementById('newPlayerNick').value.trim();
+      const position = document.getElementById('newPlayerPos').value;
+      const jersey_number = parseInt(document.getElementById('newPlayerNum').value, 10) || 10;
+      const photo_url = document.getElementById('newPlayerPhoto').value.trim();
+
+      await db.from('players').insert({
+        name,
+        nickname,
+        position,
+        jersey_number,
+        photo_url,
+        goals: 0,
+        assists: 0,
+        all_time_goals: 0,
+        all_time_assists: 0,
+        matches_played: 1
+      });
+      e.target.reset();
+      showAdminFeedback(`✓ ${name} added to the league!`);
+      await loadLeagueData();
+    };
+
+    // 5. Stat Updaters (Syncs both Season & All-Time)
+    window.adjustStat = async (playerId, field, delta) => {
+      const player = players.find(p => p.id === playerId);
+      if (!player) return;
+      const allTimeField = field === 'goals' ? 'all_time_goals' : 'all_time_assists';
+
+      const newSeasonVal = Math.max(0, (player[field] || 0) + delta);
+      const newAllTimeVal = Math.max(0, (player[allTimeField] || 0) + delta);
+
+      await db.from('players').update({
+        [field]: newSeasonVal,
+        [allTimeField]: newAllTimeVal
+      }).eq('id', playerId);
+
+      showAdminFeedback(`✓ Updated ${player.name}'s ${field} (Season & All-Time).`);
+      await loadLeagueData();
+    };
+
+    window.adjustMatch = async (playerId, delta) => {
+      const player = players.find(p => p.id === playerId);
+      if (!player) return;
+      const newMP = Math.max(1, (player.matches_played || 1) + delta);
+      await db.from('players').update({ matches_played: newMP }).eq('id', playerId);
+      showAdminFeedback(`✓ ${player.name} matches played: ${newMP}`);
+      await loadLeagueData();
+    };
+
+    window.toggleFire = async (playerId, nextState) => {
+      await db.from('players').update({ is_on_fire: nextState }).eq('id', playerId);
+      showAdminFeedback(`✓ Updated player form status.`);
+      await loadLeagueData();
+    };
+
+    window.deletePlayer = async (playerId, playerName) => {
+      if (!confirm(`Remove ${playerName} from the league?`)) return;
+      await db.from('players').delete().eq('id', playerId);
+      showAdminFeedback(`Removed ${playerName}.`);
+      await loadLeagueData();
+    };
+
+    // 6. Start New Season
+    document.getElementById('startNewSeasonBtn').onclick = async () => {
+      const nextSeason = (settings?.season_number || 1) + 1;
+      if (!confirm(`Start Season ${nextSeason}? Current Season Goals & Assists will reset to 0 for all players, while All-Time Career stats stay saved in the Records Room.`)) return;
+
+      for (const p of players) {
+        await db.from('players').update({
+          goals: 0,
+          assists: 0,
+          matches_played: 0,
+          is_on_fire: false
+        }).eq('id', p.id);
+      }
+
+      await db.from('league_settings').update({
+        season_number: nextSeason,
+        matchweek: 1
+      }).eq('id', 1);
+
+      showAdminFeedback(`🎉 Welcome to Season ${nextSeason}!`);
+      await loadLeagueData();
+    };
+
+    // UI Listeners
+    document.querySelectorAll('.scope-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScope = btn.dataset.scope;
+        renderLeaderboard();
+      };
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        renderLeaderboard();
+      };
+    });
+
+    document.getElementById('searchInput').oninput = renderLeaderboard;
+
+    // Boot
+    checkAuthSession();
+    loadLeagueData();
+  </script>
+</body>
+</html>
